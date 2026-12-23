@@ -3,12 +3,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { compareVersions } from './lib/publish.mjs';
 import { mergePlatforms, pageShowsDownload } from './lib/release-check.mjs';
 import { adoptMawRelease, classifyStops, mergeTexts, rememberTexts, snapshotProblems, updateVersions } from './lib/tour.mjs';
 import { buildPrompt, parseTexts, versionText } from './lib/tour-texts.mjs';
 import { collectMainWork } from './lib/tour-github.mjs';
 
 const REPO = 'WaynerMoraes12/MAW';
+const SITE = 'WaynerMoraes12/Site-oficial-MAW';
 const OUT = 'src/data/tour.json';
 const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -55,14 +57,22 @@ function writeTexts(source) {
   throw lastError;
 }
 
-// Último release da esteira da MAW (windows-release.yml): o release.json dele vira o do site e a versão do
+// Último release da MAW: o da esteira de lá (windows-release.yml, no repositório privado) ou o que o Build Windows
+// deste repositório publicou do código-fonte, o de versão maior. O release.json dele vira o do site e a versão do
 // site acompanha. Sem release ainda (ou sem acesso), fica o release.json que já está aqui.
 function latestMawRelease() {
   try {
     const quiet = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024 };
-    const tag = execFileSync('gh', ['release', 'view', '-R', REPO, '--json', 'tagName', '--jq', '.tagName'], quiet).trim();
-    if (!tag) return null;
-    const json = JSON.parse(execFileSync('gh', ['release', 'download', tag, '-R', REPO, '-p', 'release.json', '-O', '-'], quiet));
+    const latest = (repo) => {
+      try {
+        return { repo, tag: execFileSync('gh', ['release', 'view', '-R', repo, '--json', 'tagName', '--jq', '.tagName'], quiet).trim() };
+      } catch {
+        return null;
+      }
+    };
+    const newest = [latest(REPO), latest(SITE)].filter((r) => r?.tag).reduce((a, b) => (a && compareVersions(a.tag, b.tag) >= 0 ? a : b), null);
+    if (!newest) return null;
+    const json = JSON.parse(execFileSync('gh', ['release', 'download', newest.tag, '-R', newest.repo, '-p', 'release.json', '-O', '-'], quiet));
     return pageShowsDownload(json, { version: json.version }) ? json : null;
   } catch {
     return null;

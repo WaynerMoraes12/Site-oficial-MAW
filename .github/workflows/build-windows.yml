@@ -1,0 +1,188 @@
+# Compila a MAW para Windows a partir do código-fonte publicado no release deste repositório (o zip que
+# acompanha cada versão por causa da GPL), roda a suíte, compila e testa os plugins VST3, monta o instalador
+# completo (com a IA) e publica o release. Este repositório é público: os minutos do GitHub Actions são de graça.
+# No repositório da MAW, privado, a mesma esteira (windows-release.yml de lá) está parada.
+# Disparado pelo npm run publish-release (que abre o release da versão em rascunho com o zip e o platforms.json)
+# ou à mão (Actions > Build Windows > Run workflow).
+#
+# Um job só, como na esteira da MAW: o instalador passa de 2 GiB e não vai como artefato de um job para outro,
+# então o token deste job pode publicar durante o build inteiro. Só quem tem escrita no repositório dispara.
+# Ações fixadas pelo SHA do commit; a tag ao lado só diz qual versão é.
+name: Build Windows
+run-name: Build Windows ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versão em rascunho nos releases deste repositório (X.Y.Z)
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-windows-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 350
+    env:
+      V: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: powershell
+        working-directory: maw
+    steps:
+      - name: Código-fonte publicado (conferido pelo SHA-256 do platforms.json)
+        id: fonte
+        working-directory: .
+        run: |
+          if ($env:V -notmatch '^\d+\.\d+\.\d+$') { throw "versao invalida: $env:V" }
+          # release publicado nunca é trocado: este build só completa um rascunho
+          $rel = gh release view "v$env:V" -R $env:GITHUB_REPOSITORY --json isDraft | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "v$env:V nao existe nos releases deste repositorio" }
+          if (-not $rel.isDraft) { throw "v$env:V ja esta publicado: release publicado nao e trocado" }
+          gh release download "v$env:V" -R $env:GITHUB_REPOSITORY -p "MAW-$env:V-source.zip" -p platforms.json -D pub
+          if ($LASTEXITCODE -ne 0) { throw 'nao deu para baixar o codigo-fonte do release' }
+          $platforms = Get-Content -LiteralPath pub/platforms.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($platforms.version -ne $env:V) { throw "o platforms.json e da $($platforms.version), nao da $env:V" }
+          if ($platforms.commit -notmatch '^[0-9a-f]{40}$') { throw "commit invalido no platforms.json: $($platforms.commit)" }
+          $got = (Get-FileHash -LiteralPath "pub/MAW-$env:V-source.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $platforms.source.sha256) { throw 'o zip do codigo-fonte nao bate com o platforms.json' }
+          7z x "pub/MAW-$env:V-source.zip" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'nao deu para abrir o zip do codigo-fonte' }
+          Rename-Item -LiteralPath "MAW-$env:V" -NewName maw
+          $h = "#pragma once`n// Gravado pelo build de Windows do site.`n#define MAW_VERSION `"$env:V`"`n"
+          [IO.File]::WriteAllText((Join-Path $PWD.Path 'maw/Source/MawVersion.h'), $h)
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "commit=$($platforms.commit)`n", (New-Object Text.UTF8Encoding $false))
+          Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used } | ForEach-Object { "{0}: {1:N1} GB livres" -f $_.Name, ($_.Free / 1GB) }
+
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2.0.0
+
+      - name: Cache do Python, fontes FFmpeg e toolchain fixado
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: maw/installer/work/cache
+          key: ia-python-3.10.11-${{ hashFiles('maw/installer/requirements-lock.txt') }}-ffmpeg-sources-${{ hashFiles('maw/installer/ffmpeg-sources.lock.json') }}-msys2-${{ hashFiles('maw/installer/msys2-toolchain.lock.json') }}-ia-local-${{ hashFiles('maw/installer/ia-local.lock.json') }}-modelos-${{ hashFiles('maw/installer/modelos-locais.lock.json') }}
+
+      - name: MSYS2 fixado por hash para compilar o FFmpeg
+        id: msys2
+        run: |
+          $toolchain = & installer/msys2-toolchain.ps1 `
+            -MsysRoot (Join-Path $env:RUNNER_TEMP 'maw-msys2') `
+            -Cache installer/work/cache/msys2-toolchain
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "root=$($toolchain.MsysRoot)`n", (New-Object Text.UTF8Encoding $false))
+
+      - name: FFmpeg próprio e fonte correspondente completa
+        run: installer/ffmpeg-build.ps1 -ReleaseVersion $env:V -MsysRoot '${{ steps.msys2.outputs.root }}'
+
+      - name: FFmpeg verificado no PATH da suíte
+        run: |
+          . installer/ffmpeg-artifacts.ps1
+          $package = Get-FfmpegArtifacts installer/output/ffmpeg-artifacts.json $env:V
+          $suiteBin = Join-Path $PWD.Path 'installer/work/ffmpeg-suite'
+          New-Item -ItemType Directory -Force $suiteBin | Out-Null
+          Expand-Archive -LiteralPath $package.Bundle -DestinationPath $suiteBin
+          $manifest = Get-Content -LiteralPath $package.Manifest -Raw -Encoding UTF8 | ConvertFrom-Json
+          foreach ($binary in $manifest.binaries) {
+            $extracted = Join-Path $suiteBin $binary.file
+            if ((Get-FfmpegFileHash $extracted) -ne $binary.sha256) {
+              throw "FFmpeg da suite diferente do pacote verificado: $($binary.file)"
+            }
+          }
+          [IO.File]::AppendAllText($env:GITHUB_PATH, ($suiteBin + "`n"), (New-Object Text.UTF8Encoding $false))
+
+      - name: Compila (Release x64)
+        run: msbuild Builds/VisualStudio2022/MAW_APP.sln -p:Configuration=Release -p:Platform=x64 -m -nologo -v:minimal
+
+      - name: Suíte da MAW
+        run: |
+          & Builds/VisualStudio2022/x64/Release/App/MAW_APP.exe --run-tests | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "a suite da MAW falhou ($LASTEXITCODE)" }
+
+      # Os dois plugins VST3 saem do CMake, com a JUCE do commit fixado no CMakeLists.txt e o mesmo v143 da solução.
+      - name: Configura os plugins VST3
+        run: cmake -S . -B Builds/plugins -A x64 -T v143 -DMAW_BUILD_APP=OFF -DMAW_BUILD_RACK_VST3=ON -DMAW_BUILD_INSTRUMENTS_VST3=ON -DMAW_BUILD_RACK_TESTS=ON
+
+      - name: Compila os plugins VST3 (Release x64)
+        run: cmake --build Builds/plugins --config Release
+
+      - name: Teste de fumaça dos plugins VST3
+        run: ctest --test-dir Builds/plugins -C Release --output-on-failure --no-tests=error
+
+      - name: Empacota os plugins VST3
+        run: |
+          $raiz = [IO.Path]::GetFullPath((Join-Path $PWD.Path 'pacote-vst3'))
+          $pacote = Join-Path $raiz 'MAW-VST3-windows'
+          $plugins = 'Builds/plugins/Source/RackPlugin'
+          New-Item -ItemType Directory -Force (Join-Path $pacote 'licenses'), 'installer/output' | Out-Null
+          Copy-Item -Recurse -LiteralPath "$plugins/MAW_Rack_artefacts/Release/VST3/MAW Rack.vst3" -Destination $pacote
+          Copy-Item -Recurse -LiteralPath "$plugins/MAW_Instrumentos_artefacts/Release/VST3/MAW Instrumentos.vst3" -Destination $pacote
+          Copy-Item -LiteralPath 'LICENSE', 'LICENSE-THIRD-PARTY.md', 'installer/notices/AGPL-3.0.txt' -Destination (Join-Path $pacote 'licenses')
+          Copy-Item -LiteralPath 'JuceLibraryCode/modules/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt' -Destination (Join-Path $pacote 'licenses/VST3-SDK-LICENSE.txt')
+          $zip = Join-Path $PWD.Path "installer/output/MAW-VST3-$env:V-win64.zip"
+          if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
+          # entrada por entrada, com '/': a ZipFile do Windows PowerShell 5.1 grava barra invertida
+          Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+          $arquivo = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+          try {
+            foreach ($item in (Get-ChildItem -LiteralPath $pacote -Recurse -File | Sort-Object FullName)) {
+              $nome = $item.FullName.Substring($raiz.Length + 1).Replace('\', '/')
+              [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($arquivo, $item.FullName, $nome, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+            }
+          } finally { $arquivo.Dispose() }
+
+      - name: Inno Setup
+        run: choco install innosetup --version 6.7.1 --allow-downgrade --no-progress -y
+
+      - name: Instalador
+        run: installer/build.ps1 -Version $env:V -MawCommit '${{ steps.fonte.outputs.commit }}'
+
+      - name: Publica o release
+        run: |
+          # fonte do FFmpeg ou do PyAV ausente ou diferente barra a publicação mesmo com o instalador pronto
+          & installer/ffmpeg-build.ps1 -ReleaseVersion $env:V -VerifyOnly
+          $index = Get-Content -LiteralPath installer/output/ffmpeg-artifacts.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $pyav = & installer/pyav-sources.ps1 -Python installer/work/stage/python/python.exe `
+            -ReleaseVersion $env:V -Cache installer/work/cache -Output installer/output -VerifyOnly
+          $manifestJson = Get-Content -LiteralPath installer/output/release.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($manifestJson.mawCommit -ne '${{ steps.fonte.outputs.commit }}') { throw 'release.json com outro commit que o do codigo-fonte' }
+          $slices = @($manifestJson.slices | ForEach-Object { "installer/output/$($_.file)" })
+          foreach ($slice in $slices) {
+            if (-not (Test-Path -LiteralPath $slice -PathType Leaf)) { throw "pedaco do instalador ausente: $slice" }
+          }
+          $releaseFiles = @(
+            "installer/output/MAW-Setup-$env:V.exe", 'installer/output/release.json',
+            "installer/output/$($index.source.file)", "installer/output/$($index.bundle.file)",
+            "installer/output/$($index.manifest.file)", 'installer/output/ffmpeg-artifacts.json',
+            $pyav.source, $pyav.manifest, $pyav.index, "installer/output/MAW-VST3-$env:V-win64.zip"
+          ) + $slices
+          # o rascunho ainda pode ter os arquivos de uma tentativa anterior: os daqui ficam por cima
+          gh release upload "v$env:V" @releaseFiles -R $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload falhou ($LASTEXITCODE); o release continua em rascunho" }
+          $uploaded = gh release view "v$env:V" -R $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or -not $uploaded.isDraft) { throw 'nao deu para conferir o rascunho; nada publicado' }
+          foreach ($local in $releaseFiles) {
+            $name = [IO.Path]::GetFileName($local)
+            $asset = @($uploaded.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].size -ne (Get-Item -LiteralPath $local).Length) {
+              throw "Upload ausente ou incompleto: $name; release mantido em rascunho."
+            }
+          }
+          foreach ($name in "MAW-$env:V-source.zip", 'platforms.json') {
+            if (-not @($uploaded.assets | Where-Object { $_.name -ceq $name })) { throw "o rascunho perdeu $name; nada publicado" }
+          }
+          gh release edit "v$env:V" -R $env:GITHUB_REPOSITORY --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw "gh release edit falhou ($LASTEXITCODE); release mantido em rascunho" }
+
+      # macOS e Linux saem do mesmo código-fonte, no build deste repositório que anexa os pacotes e publica o site
+      - name: Pede o build de macOS e Linux
+        working-directory: .
+        run: |
+          gh workflow run build-mac-linux.yml -R $env:GITHUB_REPOSITORY -f version=$env:V
+          if ($LASTEXITCODE -ne 0) { throw 'nao deu para disparar o Build macOS e Linux: rode a mao em Actions' }

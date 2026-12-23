@@ -30,3 +30,37 @@ export function releaseNotes(version) {
     'Each file can be checked against the SHA-256 in `release.json` and `platforms.json`.',
   ].join('\n');
 }
+
+// Versões X.Y.Z (com ou sem o v): compara pelo número, não pelo texto. Sem versão fica abaixo de qualquer uma.
+export const parseVersion = (v) => {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(v ?? ''));
+  return m ? m.slice(1).map(Number) : null;
+};
+export function compareVersions(a, b) {
+  const [x, y] = [parseVersion(a), parseVersion(b)];
+  if (!x || !y) return x ? 1 : y ? -1 : 0;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
+  return 0;
+}
+export const nextPatch = (v) => {
+  const [x, y, z] = parseVersion(v) ?? [1, 0, 0];
+  return `${x}.${y}.${z + 1}`;
+};
+
+// Sem release novo da esteira da MAW para copiar, o que fazer com a main de lá:
+//   draft: rascunho aberto aqui ({ version, commit } do platforms.json dele) ou null
+//   published: último release publicado aqui ({ version, commit }) ou null
+//   head: commit da main da MAW; tag: maior tag vX.Y.Z da MAW, ou null
+//   run: último Build Windows do rascunho ({ status, conclusion }) ou null
+// Um build rodando nunca tem o rascunho trocado; build que falhou só roda de novo com commit novo ou pedido.
+export function sourcePlan({ draft, published, head, tag, run, rebuild = false }) {
+  if (draft) {
+    if (run && run.status !== 'completed') return { action: 'wait', version: draft.version };
+    if (draft.commit !== head) return { action: 'refresh', version: draft.version };
+    if (!run || rebuild) return { action: 'build', version: draft.version };
+    return { action: 'failed', version: draft.version, conclusion: run.conclusion };
+  }
+  if (published?.commit === head) return { action: 'none', version: published.version };
+  const base = compareVersions(published?.version, tag) >= 0 ? published?.version : tag;
+  return { action: 'create', version: nextPatch(base) };
+}

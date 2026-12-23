@@ -53,6 +53,52 @@ describe('macOS and Linux build workflow', () => {
   });
 });
 
+// build de Windows deste repositório (público: minutos de graça) enquanto a esteira da MAW está parada
+describe('Windows build workflow', () => {
+  const path = '.github/workflows/build-windows.yml';
+  const wf = existsSync(path) ? readFileSync(path, 'utf8').replace(/\r\n/g, '\n') : '';
+  const [head, body = ''] = wf.split('\njobs:\n');
+  const compile = body.indexOf('msbuild ');
+  it('only runs when someone with write access asks for it (never for a pull request)', () => {
+    expect(head).toMatch(/on:\n {2}workflow_dispatch:/);
+    expect(head).not.toMatch(/\n {2}(push|pull_request|pull_request_target|schedule):/);
+  });
+  it('only completes a draft: a published release is never replaced', () => {
+    const guard = body.search(/if \(-not \$rel\.isDraft\)/);
+    expect(guard).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(compile);
+  });
+  it('builds from the published source zip, checked by its SHA-256 before compiling', () => {
+    expect(body).toMatch(/MAW-\$env:V-source\.zip/);
+    const check = body.search(/o zip do codigo-fonte nao bate com o platforms\.json/);
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(compile);
+  });
+  it('stamps the version and gives the installer the commit recorded in platforms.json', () => {
+    expect(body.indexOf('MawVersion.h')).toBeLessThan(compile);
+    expect(body).toContain("installer/build.ps1 -Version $env:V -MawCommit '${{ steps.fonte.outputs.commit }}'");
+  });
+  it('runs the MAW suite and the plugin smoke tests before building the installer', () => {
+    const installer = body.indexOf('installer/build.ps1');
+    expect(body.indexOf('--run-tests')).toBeGreaterThan(compile);
+    expect(body.indexOf('--run-tests')).toBeLessThan(installer);
+    expect(body.indexOf('ctest ')).toBeLessThan(installer);
+  });
+  it('publishes only after checking the size of every uploaded file', () => {
+    const check = body.indexOf('Upload ausente ou incompleto');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(body.indexOf('--draft=false --latest'));
+  });
+  it('pins every action by commit SHA', () => {
+    const uses = [...body.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
+    expect(uses.length).toBeGreaterThan(0);
+    for (const u of uses) expect(u).toMatch(/@[0-9a-f]{40}$/);
+  });
+  it('asks for the macOS and Linux build only after publishing', () => {
+    expect(body.indexOf('gh workflow run build-mac-linux.yml')).toBeGreaterThan(body.indexOf('--draft=false --latest'));
+  });
+});
+
 describe('deploy workflow', () => {
   it('publishes by hand and on every push to main (the daily sync keeps the site current)', () => {
     expect(top).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:/);
