@@ -41,6 +41,11 @@ describe('findPortuguese', () => {
   it('still catches long Portuguese words in capitals', () => {
     expect(findPortuguese('<b>BAIXAR AGORA</b>')).toContain('baixar');
   });
+  it('does not read a hash as Portuguese, like the "2de4" in a SHA-256', () => {
+    expect(findPortuguese('<div>SHA-256: 5dc21f5e6b3189fb2de432e90d254cc4c0862b004d4f8324b051d5ca2f6d165c · 5.8 MB</div>')).toEqual([]);
+    expect(findPortuguese('<p>commit 2de4a1b</p>')).toEqual([]);
+    expect(findPortuguese('<p>SHA-256 de 5dc21f5e6b3189fb2de432e9</p>')).toEqual(['de']);
+  });
   it('accepts plain English', () => {
     expect(findPortuguese('<h1>The DAW that understands the music it records</h1>')).toEqual([]);
   });
