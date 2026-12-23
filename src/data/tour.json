@@ -1,5 +1,5 @@
 {
-  "installerCommit": "b75d49f1f5fa068b3f7372f289897c2014cad477",
+  "installerCommit": "ccebb709a318b58f18f41d2c8a73f0221a1d02e2",
   "versions": [
     {
       "version": "1.0.0",
@@ -50,147 +50,152 @@
       "version": "1.0.27",
       "mawCommit": "b75d49f1f5fa068b3f7372f289897c2014cad477",
       "builtAt": "2026-11-17T18:55:05.123Z"
+    },
+    {
+      "version": "1.0.29",
+      "mawCommit": "ccebb709a318b58f18f41d2c8a73f0221a1d02e2",
+      "builtAt": "2026-12-23T08:49:32.693Z"
     }
   ],
   "stops": [
     {
-      "id": "version:1.0.27",
+      "id": "version:1.0.29",
       "status": "live",
-      "date": "2026-11-17",
+      "date": "2026-12-23",
       "text": {
-        "en": "Version 1.0.27",
-        "pt": "Versão 1.0.27",
-        "es": "Versión 1.0.27"
+        "en": "Version 1.0.29",
+        "pt": "Versão 1.0.29",
+        "es": "Versión 1.0.29"
       }
     },
     {
-      "id": "issue:73",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:478dbf00378e5ebd707653c4dc286dc031e0ef28",
+      "status": "live",
+      "date": "2026-12-23",
       "text": {
-        "en": "MAW as a VST3 plugin inside other DAWs",
-        "pt": "A MAW como plugin VST3 em outras DAWs",
-        "es": "MAW como plugin VST3 dentro de otras DAW"
+        "en": "Installer checks disk space before updating",
+        "pt": "Instalador confere o espaço antes de atualizar",
+        "es": "El instalador revisa el espacio en disco antes"
       }
     },
     {
-      "id": "issue:149",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:4ccf9501c646b82bf2350bc9859eb62b781552ad",
+      "status": "live",
+      "date": "2026-12-23",
       "text": {
-        "en": "Low-latency mode for recording",
-        "pt": "Modo de baixa latência para gravar",
-        "es": "Modo de baja latencia para grabar"
+        "en": "Windows installer built from the source code",
+        "pt": "Instalador do Windows feito do código-fonte",
+        "es": "Instalador de Windows desde el código fuente"
       }
     },
     {
-      "id": "issue:148",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:196c3848f09799e03a201c30c4729c9760ce073f",
+      "status": "live",
+      "date": "2026-12-23",
       "text": {
-        "en": "Comping: BPM, audio-to-MIDI & take lane menu",
-        "pt": "Comping: BPM, áudio para MIDI e menu da tomada",
-        "es": "Comping: BPM, audio a MIDI y menú de la toma"
+        "en": "Installer fetches and verifies missing files",
+        "pt": "Instalador baixa e confere o que faltar",
+        "es": "El instalador descarga y verifica lo que falte"
       }
     },
     {
-      "id": "issue:147",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "issue:187",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Release sheet in each distributor's format",
-        "pt": "Ficha de lançamento para cada distribuidora",
-        "es": "Ficha de lanzamiento para cada distribuidora"
+        "en": "Media collection with progress bar and cancel",
+        "pt": "Recolher mídia com barra de progresso e CANCELAR",
+        "es": "Recopilar medios con barra de progreso y cancelar"
       }
     },
     {
-      "id": "issue:146",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:57605f4cd6348ff8708999d605f89818c3251dbd",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Royalty statements straight from Excel (.xlsx)",
-        "pt": "Extratos de royalties direto do Excel (.xlsx)",
-        "es": "Estados de regalías directo desde Excel (.xlsx)"
+        "en": "Mentor stretches, tunes & quantizes audio clips",
+        "pt": "Mentor estica, afina e quantiza clipes de áudio",
+        "es": "Mentor estira, afina y cuantiza clips de audio"
       }
     },
     {
-      "id": "issue:145",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:faf7cd0713752338c6a9a8e7ec43653307961614",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Social clips: MAW finds your best 15/30/60 s",
-        "pt": "Corte para redes: o melhor trecho em 15/30/60 s",
-        "es": "Clips para redes: tu mejor parte en 15/30/60 s"
+        "en": "Guitar clef for guitar notation",
+        "pt": "Clave de violão nas partituras de violão e guitarra",
+        "es": "Clave de guitarra en las partituras de guitarra"
       }
     },
     {
-      "id": "issue:144",
-      "status": "reh",
-      "date": "2026-11-27",
+      "id": "commit:0cfc64e55b6e88bc0a3ce4bca704082698093531",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "PDFs with accents & names in any alphabet",
-        "pt": "PDFs com acentos e nomes em qualquer alfabeto",
-        "es": "PDFs con acentos y nombres en cualquier alfabeto"
+        "en": "Chord sheet page that follows the playhead",
+        "pt": "Página de cifra que segue a agulha",
+        "es": "Página de cifrado que sigue el cursor"
       }
     },
     {
-      "id": "commit:8afaac1be813da940c34bb02baa78e1d59cb5c72",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "commit:34605444975ff17e78691b09b82b8ddb6768c42c",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Split MIDI clips by command, with exact preview",
-        "pt": "Corte de clipes MIDI por comando e prévia exata",
-        "es": "Corte de clips MIDI por comando y vista previa"
+        "en": "Sheet music from audio, as notes or slashes",
+        "pt": "Partitura a partir do áudio, em notas ou barras",
+        "es": "Partitura desde el audio, en notas o barras"
       }
     },
     {
-      "id": "commit:8e84264a5dec72e3ce5495123ca0e983b9c4eaf4",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "commit:d9fbf0a08a0674e830dc2f88a1c9d10101d9eca8",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Credits & splits in your language",
-        "pt": "Créditos e divisões no seu idioma",
-        "es": "Créditos y repartos en tu idioma"
+        "en": "Automatic chords from your recorded takes",
+        "pt": "Acordes automáticos a partir da gravação",
+        "es": "Acordes automáticos a partir de la grabación"
       }
     },
     {
-      "id": "commit:f955d3fa2e134d91b32622167a12b5c4329b9e1e",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "commit:5930177cf2f7cf2a7110f3d45a8bd8876c57a7e1",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Sample license editor in your language",
-        "pt": "Editor de licenças de samples no seu idioma",
-        "es": "Editor de licencias de samples en tu idioma"
+        "en": "Chord charts with lyrics, in PDF or text",
+        "pt": "Cifra com letra e acordes, em PDF ou texto",
+        "es": "Cifrado con letra y acordes, en PDF o texto"
       }
     },
     {
-      "id": "commit:d1498071c4653486d50230949b7018f51097f8bf",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "issue:190",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Loudness metering for immersive 7.1.4 mixes",
-        "pt": "Medição de loudness em mixagens imersivas 7.1.4",
-        "es": "Medición de loudness en mezclas inmersivas 7.1.4"
+        "en": "Audio stays linked in projects named with “~”",
+        "pt": "Projetos com “~” no nome não perdem o áudio",
+        "es": "Proyectos con “~” en el nombre conservan audio"
       }
     },
     {
-      "id": "commit:4c378910e38664999ed82e40dc92725a23e79750",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "commit:ba95267ead28ef2ce5abfe5f1d8a3b694a472b10",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "Task progress and cancelling in your language",
-        "pt": "Tarefas: progresso e cancelamento no seu idioma",
-        "es": "Progreso y cancelación de tareas en tu idioma"
+        "en": "Chords from audio, your own chords kept",
+        "pt": "Acordes do áudio, sem mexer nos que você escreveu",
+        "es": "Acordes del audio, sin tocar los que escribiste"
       }
     },
     {
-      "id": "commit:59db30583436d5bc645d91cf45e698cf59fbd8a9",
-      "status": "reh",
-      "date": "2026-11-26",
+      "id": "issue:189",
+      "status": "live",
+      "date": "2026-12-08",
       "text": {
-        "en": "AI advisor and providers in your language",
-        "pt": "Conselheiro e provedores de IA no seu idioma",
-        "es": "Consejero y proveedores de IA en tu idioma"
+        "en": "Every sampler follows sample rate changes",
+        "pt": "Todo sampler acompanha a troca de taxa",
+        "es": "Todo sampler sigue los cambios de frecuencia"
       }
     }
   ],
@@ -469,6 +474,76 @@
       "en": "AI advisor and providers in your language",
       "pt": "Conselheiro e provedores de IA no seu idioma",
       "es": "Consejero y proveedores de IA en tu idioma"
+    },
+    "version:1.0.29": {
+      "en": "Version 1.0.29",
+      "pt": "Versão 1.0.29",
+      "es": "Versión 1.0.29"
+    },
+    "commit:478dbf00378e5ebd707653c4dc286dc031e0ef28": {
+      "en": "Installer checks disk space before updating",
+      "pt": "Instalador confere o espaço antes de atualizar",
+      "es": "El instalador revisa el espacio en disco antes"
+    },
+    "commit:4ccf9501c646b82bf2350bc9859eb62b781552ad": {
+      "en": "Windows installer built from the source code",
+      "pt": "Instalador do Windows feito do código-fonte",
+      "es": "Instalador de Windows desde el código fuente"
+    },
+    "commit:196c3848f09799e03a201c30c4729c9760ce073f": {
+      "en": "Installer fetches and verifies missing files",
+      "pt": "Instalador baixa e confere o que faltar",
+      "es": "El instalador descarga y verifica lo que falte"
+    },
+    "issue:187": {
+      "en": "Media collection with progress bar and cancel",
+      "pt": "Recolher mídia com barra de progresso e CANCELAR",
+      "es": "Recopilar medios con barra de progreso y cancelar"
+    },
+    "commit:57605f4cd6348ff8708999d605f89818c3251dbd": {
+      "en": "Mentor stretches, tunes & quantizes audio clips",
+      "pt": "Mentor estica, afina e quantiza clipes de áudio",
+      "es": "Mentor estira, afina y cuantiza clips de audio"
+    },
+    "commit:faf7cd0713752338c6a9a8e7ec43653307961614": {
+      "en": "Guitar clef for guitar notation",
+      "pt": "Clave de violão nas partituras de violão e guitarra",
+      "es": "Clave de guitarra en las partituras de guitarra"
+    },
+    "commit:0cfc64e55b6e88bc0a3ce4bca704082698093531": {
+      "en": "Chord sheet page that follows the playhead",
+      "pt": "Página de cifra que segue a agulha",
+      "es": "Página de cifrado que sigue el cursor"
+    },
+    "commit:34605444975ff17e78691b09b82b8ddb6768c42c": {
+      "en": "Sheet music from audio, as notes or slashes",
+      "pt": "Partitura a partir do áudio, em notas ou barras",
+      "es": "Partitura desde el audio, en notas o barras"
+    },
+    "commit:d9fbf0a08a0674e830dc2f88a1c9d10101d9eca8": {
+      "en": "Automatic chords from your recorded takes",
+      "pt": "Acordes automáticos a partir da gravação",
+      "es": "Acordes automáticos a partir de la grabación"
+    },
+    "commit:5930177cf2f7cf2a7110f3d45a8bd8876c57a7e1": {
+      "en": "Chord charts with lyrics, in PDF or text",
+      "pt": "Cifra com letra e acordes, em PDF ou texto",
+      "es": "Cifrado con letra y acordes, en PDF o texto"
+    },
+    "issue:190": {
+      "en": "Audio stays linked in projects named with “~”",
+      "pt": "Projetos com “~” no nome não perdem o áudio",
+      "es": "Proyectos con “~” en el nombre conservan audio"
+    },
+    "commit:ba95267ead28ef2ce5abfe5f1d8a3b694a472b10": {
+      "en": "Chords from audio, your own chords kept",
+      "pt": "Acordes do áudio, sem mexer nos que você escreveu",
+      "es": "Acordes del audio, sin tocar los que escribiste"
+    },
+    "issue:189": {
+      "en": "Every sampler follows sample rate changes",
+      "pt": "Todo sampler acompanha a troca de taxa",
+      "es": "Todo sampler sigue los cambios de frecuencia"
     }
   }
 }
