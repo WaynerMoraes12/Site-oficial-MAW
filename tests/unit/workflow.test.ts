@@ -89,6 +89,10 @@ describe('Windows build workflow', () => {
     expect(check).toBeGreaterThan(-1);
     expect(check).toBeLessThan(body.indexOf('--draft=false --latest'));
   });
+  it('compiles with the 64-bit compiler, which does not run out of memory on the big MAW files', () => {
+    expect(body).toMatch(/msbuild .*-p:PreferredToolArchitecture=x64/);
+    expect(body).toMatch(/cmake -S \. -B Builds\/plugins -A x64 -T v143,host=x64/);
+  });
   it('pins every action by commit SHA', () => {
     const uses = [...body.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
     expect(uses.length).toBeGreaterThan(0);

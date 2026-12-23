@@ -97,8 +97,10 @@ jobs:
           }
           [IO.File]::AppendAllText($env:GITHUB_PATH, ($suiteBin + "`n"), (New-Object Text.UTF8Encoding $false))
 
+      # compilador de 64 bits: o de 32 bits (o padrão do MSBuild) fica sem memória nos arquivos grandes da MAW
+      # (C1002); duas compilações por vez cabem nos 16 GB do runner
       - name: Compila (Release x64)
-        run: msbuild Builds/VisualStudio2022/MAW_APP.sln -p:Configuration=Release -p:Platform=x64 -m -nologo -v:minimal
+        run: msbuild Builds/VisualStudio2022/MAW_APP.sln -p:Configuration=Release -p:Platform=x64 -p:PreferredToolArchitecture=x64 -p:CL_MPCount=2 -m -nologo -v:minimal
 
       - name: Suíte da MAW
         run: |
@@ -107,7 +109,7 @@ jobs:
 
       # Os dois plugins VST3 saem do CMake, com a JUCE do commit fixado no CMakeLists.txt e o mesmo v143 da solução.
       - name: Configura os plugins VST3
-        run: cmake -S . -B Builds/plugins -A x64 -T v143 -DMAW_BUILD_APP=OFF -DMAW_BUILD_RACK_VST3=ON -DMAW_BUILD_INSTRUMENTS_VST3=ON -DMAW_BUILD_RACK_TESTS=ON
+        run: cmake -S . -B Builds/plugins -A x64 -T v143,host=x64 -DMAW_BUILD_APP=OFF -DMAW_BUILD_RACK_VST3=ON -DMAW_BUILD_INSTRUMENTS_VST3=ON -DMAW_BUILD_RACK_TESTS=ON
 
       - name: Compila os plugins VST3 (Release x64)
         run: cmake --build Builds/plugins --config Release
