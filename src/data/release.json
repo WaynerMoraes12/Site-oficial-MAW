@@ -1,63 +1,73 @@
 {
-  "file": "MAW-Setup-1.0.29.exe",
-  "bytes": 6065731,
-  "sha256": "1fd41efa2e07fa3f73016cdea49f9dd0c8e13a478e510f89461f1b0729bb2bf0",
+  "file": "MAW-Setup-1.0.30.exe",
+  "bytes": 6065727,
+  "sha256": "5dc21f5e6b3189fb2de432e90d254cc4c0862b004d4f8324b051d5ca2f6d165c",
   "slices": [
     {
-      "file": "MAW-Setup-1.0.29-1.bin",
+      "file": "MAW-Setup-1.0.30-1.bin",
       "bytes": 1993933824,
-      "sha256": "910139b2baba0d437d877bf1f2d88ab14e1e440b0a76c6cad5aa1da8ea4db687"
+      "sha256": "eb6e25739fc7b328ab02efa9c3e266bc4d7aeb29d43903a4bbc0801076474a8b"
     },
     {
-      "file": "MAW-Setup-1.0.29-2.bin",
-      "bytes": 1255439785,
-      "sha256": "4cee6346dc4a83b2723fdaedcfc4a1b8587d6e517cbb1de91486b34ca41f1182"
+      "file": "MAW-Setup-1.0.30-2.bin",
+      "bytes": 1255407822,
+      "sha256": "516ce77045ac4c68ce31141428b005b791cec09332852c8f2b5190ea629836a0"
     }
   ],
-  "downloadBytes": 3255439340,
-  "version": "1.0.29",
-  "builtAt": "2026-12-23T08:49:32.693Z",
-  "installedBytes": 5636454467,
-  "mawCommit": "ccebb709a318b58f18f41d2c8a73f0221a1d02e2",
+  "downloadBytes": 3255407373,
+  "version": "1.0.30",
+  "builtAt": "2026-12-23T09:57:09.356Z",
+  "installedBytes": 5636452419,
+  "mawCommit": "64b52a5a65f1ca514c426da6d267f9861ec06b64",
   "ffmpeg": {
     "buildId": "maw-ffmpeg-7.1.1-x264-31e19f9-lame-3.100-r2",
     "source": {
       "file": "MAW-FFmpeg-7.1.1-source.zip",
-      "sha256": "ddb53b747b26b5380e40c5eac325252511b60621835fcb6337002d2e56b7af34",
-      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.29/MAW-FFmpeg-7.1.1-source.zip"
+      "sha256": "8b3f9d44f4414e8c1a6a64677fbb25ec4c5a1978e33e2c0bc6fd63f949045c57",
+      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.30/MAW-FFmpeg-7.1.1-source.zip"
     },
     "bundle": {
       "file": "MAW-FFmpeg-7.1.1-win64.zip",
-      "sha256": "38ac76e54720210eab4532908dc35b02d3c4332104a4e5c33e4ce44f4e339045"
+      "sha256": "dac113cf86c4879d33f22c0445dd5547d5718a0cddee671ab5f4977e74e9c5e5"
     },
     "manifest": {
       "file": "MAW-FFmpeg-build-manifest.json",
-      "sha256": "3f2a9eff756a4bb74f562049a423af4f42eb61d4c45ae77b98aaa90327009919"
+      "sha256": "4e273ff1f189a9b3bedfcd076b8eb2ecaf2673ca3c226d6d8a7201ba0198932d"
     }
   },
   "pyav": {
     "schema": 1,
-    "releaseVersion": "1.0.29",
+    "releaseVersion": "1.0.30",
     "buildId": "pyav-17.1.0-cp310-win_amd64-ffmpeg-8.1.1-2-r1",
     "source": {
-      "file": "MAW-1.0.29-pyav-corresponding-source.zip",
-      "sha256": "4377a99c99453129074c2303694aaa9db664c81f16bf77a271151408caf3a4be",
-      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.29/MAW-1.0.29-pyav-corresponding-source.zip"
+      "file": "MAW-1.0.30-pyav-corresponding-source.zip",
+      "sha256": "433bb8aca82a9735dadc8eed45bb33a70c2ac290f477b12690166ff432fcd669",
+      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.30/MAW-1.0.30-pyav-corresponding-source.zip"
     },
     "manifest": {
-      "file": "MAW-1.0.29-pyav-source-manifest.json",
-      "sha256": "a51646851b6814b7cdc1b3de9e2e0234ebaa52dc9a4cbd54740828ebdcc2b716",
-      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.29/MAW-1.0.29-pyav-source-manifest.json"
+      "file": "MAW-1.0.30-pyav-source-manifest.json",
+      "sha256": "46ac6c074349d8e068a71f862bc611d6afdcab9eb3bdac747dba89fa556efa7a",
+      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.30/MAW-1.0.30-pyav-source-manifest.json"
     },
     "index": {
-      "file": "MAW-1.0.29-pyav-artifacts.json",
-      "sha256": "576745208ca17e670484b540dc1453e0e478f9584579f54f1fcdfbb3c264ec43",
-      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.29/MAW-1.0.29-pyav-artifacts.json"
+      "file": "MAW-1.0.30-pyav-artifacts.json",
+      "sha256": "7e47700da1687dd00da4fbc54d665fae9823bffa0f7515e5adc598c9294c9139",
+      "url": "https://github.com/WaynerMoraes12/Site-oficial-MAW/releases/download/v1.0.30/MAW-1.0.30-pyav-artifacts.json"
     }
   },
   "source": {
-    "file": "MAW-1.0.29-source.zip",
-    "bytes": 166753918,
-    "sha256": "37bead20e522c6687952d542ddfeeca76a32d1bf4f5d89c2e204351cea1d8273"
+    "file": "MAW-1.0.30-source.zip",
+    "bytes": 166754572,
+    "sha256": "1a7ab06617529843246eae6d5cb8a4e953527755cdface60580e2816782c216c"
+  },
+  "macos": {
+    "file": "MAW-1.0.30-macos-universal.zip",
+    "bytes": 120644024,
+    "sha256": "d9030c8e80d7c6b0d5b0391c9916f80250cd39882b5875387000f6adbd480413"
+  },
+  "linux": {
+    "file": "MAW-1.0.30-linux-x86_64.tar.gz",
+    "bytes": 94648286,
+    "sha256": "a9a7ce5779d89efa5000bbe035d4447eb409b5d7d86fac657d152a77954c574e"
   }
 }

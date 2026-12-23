@@ -1,5 +1,5 @@
 {
-  "installerCommit": "ccebb709a318b58f18f41d2c8a73f0221a1d02e2",
+  "installerCommit": "64b52a5a65f1ca514c426da6d267f9861ec06b64",
   "versions": [
     {
       "version": "1.0.0",
@@ -55,17 +55,22 @@
       "version": "1.0.29",
       "mawCommit": "ccebb709a318b58f18f41d2c8a73f0221a1d02e2",
       "builtAt": "2026-12-23T08:49:32.693Z"
+    },
+    {
+      "version": "1.0.30",
+      "mawCommit": "64b52a5a65f1ca514c426da6d267f9861ec06b64",
+      "builtAt": "2026-12-23T09:57:09.356Z"
     }
   ],
   "stops": [
     {
-      "id": "version:1.0.29",
+      "id": "version:1.0.30",
       "status": "live",
       "date": "2026-12-23",
       "text": {
-        "en": "Version 1.0.29",
-        "pt": "Versão 1.0.29",
-        "es": "Versión 1.0.29"
+        "en": "Version 1.0.30",
+        "pt": "Versão 1.0.30",
+        "es": "Versión 1.0.30"
       }
     },
     {
@@ -544,6 +549,11 @@
       "en": "Every sampler follows sample rate changes",
       "pt": "Todo sampler acompanha a troca de taxa",
       "es": "Todo sampler sigue los cambios de frecuencia"
+    },
+    "version:1.0.30": {
+      "en": "Version 1.0.30",
+      "pt": "Versão 1.0.30",
+      "es": "Versión 1.0.30"
     }
   }
 }
